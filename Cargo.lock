@@ -3098,6 +3098,7 @@ dependencies = [
 name = "tbook"
 version = "0.1.0"
 dependencies = [
+ "derive_more",
  "near-sdk",
  "near-workspaces",
  "rust-analyzer",

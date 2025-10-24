@@ -1,6 +1,21 @@
 use near_sdk::{near, AccountId};
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    PartialOrd,
+    Ord,
+    Default,
+    derive_more::From,
+    derive_more::Into,
+    derive_more::AsRef,
+    derive_more::Deref,
+    derive_more::DerefMut,
+)]
 #[near(serializers=[json, borsh])]
 pub struct OrderId(u32);
 
@@ -17,4 +32,12 @@ pub struct Order {
 pub enum OrderType {
     Buy,
     Sell,
+}
+
+impl OrderId {
+    pub fn next(&self) -> OrderId {
+        self.checked_add(1)
+            .expect("order ID overflow - thank you for exhausting my contract :)")
+            .into()
+    }
 }

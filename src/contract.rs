@@ -23,11 +23,25 @@ impl Default for Contract {
 // Implement the contract structure
 #[near]
 impl Contract {
-    pub fn submit_order(&self) -> types::OrderId {
-        todo!();
+    pub fn submit(&mut self, order: types::Order) -> types::OrderId {
+        let next_id = self
+            .orders
+            .keys()
+            .next_back()
+            .copied()
+            .unwrap_or_default()
+            .next();
+
+        self.orders.insert(next_id, order);
+
+        next_id
     }
 
-    pub fn cancel_order(&mut self, order_id: types::OrderId) {
+    pub fn cancel(&mut self, order_id: types::OrderId) -> bool {
+        self.orders.remove(&order_id).is_some()
+    }
+
+    pub fn execute(&mut self, buy: types::OrderId, sell: types::OrderId) {
         todo!();
     }
 }
