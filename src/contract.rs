@@ -61,7 +61,8 @@ impl FungibleTokenReceiver for Contract {
 // Implement the contract structure
 #[near]
 impl Contract {
-    fn init(source_token: AccountId, target_token: AccountId) -> Self {
+    #[init]
+    pub fn init(source_token: AccountId, target_token: AccountId) -> Self {
         let prefix: [u8; 1] = [0];
         Self {
             orders: IterableMap::new(&prefix),
@@ -90,6 +91,14 @@ impl Contract {
 
         let sell_order = self.orders.get(&sell_id).expect("order doesn't exist");
         assert!(sell_order.is_sell());
+
+        ext_ft_core::ext(self.target_token.clone())
+            .with_attached_deposit(NearToken::from_yoctonear(1))
+            .ft_transfer(buy_order.owner.clone(), U128(1), None);
+
+        ext_ft_core::ext(self.source_token.clone())
+            .with_attached_deposit(NearToken::from_yoctonear(1))
+            .ft_transfer(sell_order.owner.clone(), U128(1), None);
     }
 }
 
