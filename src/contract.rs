@@ -1,5 +1,6 @@
-use near_contract_standards::fungible_token::{
-    receiver::FungibleTokenReceiver, FungibleTokenResolver,
+use near_contract_standards::{
+    fungible_token::{core::ext_ft_core, receiver::FungibleTokenReceiver, FungibleTokenResolver},
+    non_fungible_token::core::ext_nft_receiver::ext,
 };
 // Find all our documentation at https://docs.near.org
 use near_sdk::{env, json_types::U128, log, near, store::IterableMap, AccountId, PromiseOrValue};
@@ -54,8 +55,14 @@ impl FungibleTokenReceiver for Contract {
 // Implement the contract structure
 #[near]
 impl Contract {
-    pub fn cancel(&mut self, order_id: types::OrderId) -> bool {
-        self.orders.remove(&order_id).is_some()
+    pub fn cancel(&mut self, order_id: types::OrderId) {
+        let Some(order) = self.orders.remove(&order_id) else {
+            panic!("order doesn't exist");
+        };
+
+        let recipient_token = self.cancel_recipient_token(order.type_)
+
+        ext_ft_core::ext(self.source_token)
     }
 
     pub fn execute(&mut self, buy_id: types::OrderId, sell_id: types::OrderId) {
@@ -75,6 +82,13 @@ impl Contract {
             types::OrderType::Sell
         } else {
             panic!("invalid deposit token")
+        }
+    }
+
+    fn cancel_recipient_token(&self, order_type: types::OrderType) -> AccountId {
+        match order_type {
+            types::OrderType::Buy => self.source_token,
+            types::OrderType::Sell => self.target_token,
         }
     }
 

@@ -23,8 +23,8 @@ pub struct OrderId(u32);
 // and vice versa.
 #[near(serializers=[json, borsh])]
 pub struct Order {
-    owner: AccountId,
-    type_: OrderType,
+    pub owner: AccountId,
+    pub type_: OrderType,
 }
 
 #[near(serializers=[json, borsh])]
