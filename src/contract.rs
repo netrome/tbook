@@ -1,4 +1,4 @@
-use std::sync::LazyLock;
+use std::{collections::BTreeMap, sync::LazyLock};
 
 use near_contract_standards::fungible_token::{core::ext_ft_core, receiver::FungibleTokenReceiver};
 // Find all our documentation at https://docs.near.org
@@ -66,6 +66,13 @@ impl Contract {
             source_token,
             target_token,
         }
+    }
+
+    pub fn orders(&self) -> BTreeMap<types::OrderId, types::Order> {
+        self.orders
+            .iter()
+            .map(|(id, order)| (id.clone(), order.clone()))
+            .collect()
     }
 
     pub fn cancel(&mut self, order_id: types::OrderId) {
