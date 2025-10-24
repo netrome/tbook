@@ -41,8 +41,12 @@ impl Contract {
         self.orders.remove(&order_id).is_some()
     }
 
-    pub fn execute(&mut self, buy: types::OrderId, sell: types::OrderId) {
-        todo!();
+    pub fn execute(&mut self, buy_id: types::OrderId, sell_id: types::OrderId) {
+        let buy_order = self.orders.get(&buy_id).expect("order doesn't exist");
+        assert!(buy_order.is_buy());
+
+        let sell_order = self.orders.get(&sell_id).expect("order doesn't exist");
+        assert!(sell_order.is_sell());
     }
 }
 

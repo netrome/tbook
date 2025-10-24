@@ -41,3 +41,13 @@ impl OrderId {
             .into()
     }
 }
+
+impl Order {
+    pub fn is_buy(&self) -> bool {
+        matches!(self.type_, OrderType::Buy)
+    }
+
+    pub fn is_sell(&self) -> bool {
+        matches!(self.type_, OrderType::Sell)
+    }
+}
