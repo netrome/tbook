@@ -16,7 +16,7 @@ use near_sdk::{near, AccountId};
     derive_more::DerefMut,
 )]
 #[near(serializers=[json, borsh])]
-pub struct OrderId(u32);
+pub struct OrderId(pub u32);
 
 // Limitation: Orders are always 1:1.
 // You can only exchange one gromit-coin for one wallace-coin

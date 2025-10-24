@@ -61,6 +61,15 @@ impl FungibleTokenReceiver for Contract {
 // Implement the contract structure
 #[near]
 impl Contract {
+    fn init(source_token: AccountId, target_token: AccountId) -> Self {
+        let prefix: [u8; 1] = [0];
+        Self {
+            orders: IterableMap::new(&prefix),
+            source_token,
+            target_token,
+        }
+    }
+
     pub fn cancel(&mut self, order_id: types::OrderId) {
         let recipient = env::predecessor_account_id();
 
@@ -126,6 +135,8 @@ impl Contract {
 mod tests {
     use near_sdk::{test_utils::VMContextBuilder, testing_env};
 
+    use crate::types::OrderId;
+
     use super::*;
 
     #[test]
@@ -157,6 +168,28 @@ mod tests {
         assert_eq!(contract.orders.len(), 1);
         assert_eq!(contract.orders.values().next().unwrap(), &expected_order);
         assert_eq!(refund_amount.0, 9);
+    }
+
+    #[test]
+    fn cancel__should_remove_order() {
+        // Given
+        let sender_id = alice();
+        let mut contract = Contract::default();
+
+        let order_id = types::OrderId(1337);
+        let order = types::Order::new(sender_id.clone(), types::OrderType::Buy);
+        contract.orders.insert(order_id, order);
+
+        let context = VMContextBuilder::new()
+            .predecessor_account_id(sender_id.clone())
+            .build();
+        testing_env!(context);
+
+        // When
+        contract.cancel(order_id);
+
+        // Then
+        contract.orders.is_empty();
     }
 
     #[test]
