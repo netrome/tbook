@@ -42,6 +42,10 @@ impl OrderId {
 }
 
 impl Order {
+    pub fn new(owner: AccountId, type_: OrderType) -> Self {
+        Self { owner, type_ }
+    }
+
     pub fn is_buy(&self) -> bool {
         matches!(self.type_, OrderType::Buy)
     }

@@ -15,8 +15,8 @@ pub struct Contract {
 impl Default for Contract {
     fn default() -> Self {
         let prefix: [u8; 1] = [0];
-        let source_token = "wallace-coin.testnet".into();
-        let target_token = "gromit-coin.testnet".into();
+        let source_token = AccountId::try_from("wallace-coin.testnet".to_string()).unwrap();
+        let target_token = AccountId::try_from("gromit-coin.testnet".to_string()).unwrap();
 
         Self {
             orders: IterableMap::new(&prefix),
@@ -30,16 +30,48 @@ impl Default for Contract {
 #[near]
 impl Contract {
     // Callback to receive tokens
-    fn ft_on_transfer(
+    pub fn ft_on_transfer(
         &mut self,
         sender_id: AccountId,
         amount: U128,
         msg: String,
     ) -> PromiseOrValue<U128> {
-        let token_id = env::predecessor_account_id();
-        let sender_id = env::signer_account_id();
+        drop(msg);
 
-        todo!();
+        let refund_amount = U128(amount.0.checked_sub(1).expect("amount too low"));
+
+        let deposit_token_id = env::predecessor_account_id();
+        let order_type = self.order_type(deposit_token_id);
+
+        let order = types::Order::new(sender_id, order_type);
+
+        self.submit(order);
+
+        PromiseOrValue::Value(refund_amount)
+    }
+
+    pub fn cancel(&mut self, order_id: types::OrderId) -> bool {
+        self.orders.remove(&order_id).is_some()
+    }
+
+    pub fn execute(&mut self, buy_id: types::OrderId, sell_id: types::OrderId) {
+        let buy_order = self.orders.get(&buy_id).expect("order doesn't exist");
+        assert!(buy_order.is_buy());
+
+        let sell_order = self.orders.get(&sell_id).expect("order doesn't exist");
+        assert!(sell_order.is_sell());
+    }
+}
+
+impl Contract {
+    fn order_type(&self, deposit_token_id: AccountId) -> types::OrderType {
+        if deposit_token_id == self.source_token {
+            types::OrderType::Buy
+        } else if deposit_token_id == self.target_token {
+            types::OrderType::Sell
+        } else {
+            panic!("invalid deposit token")
+        }
     }
 
     pub fn submit(&mut self, order: types::Order) -> types::OrderId {
@@ -54,18 +86,6 @@ impl Contract {
         self.orders.insert(next_id, order);
 
         next_id
-    }
-
-    pub fn cancel(&mut self, order_id: types::OrderId) -> bool {
-        self.orders.remove(&order_id).is_some()
-    }
-
-    pub fn execute(&mut self, buy_id: types::OrderId, sell_id: types::OrderId) {
-        let buy_order = self.orders.get(&buy_id).expect("order doesn't exist");
-        assert!(buy_order.is_buy());
-
-        let sell_order = self.orders.get(&sell_id).expect("order doesn't exist");
-        assert!(sell_order.is_sell());
     }
 }
 
