@@ -1,3 +1,5 @@
+use std::sync::{LazyLock, OnceLock};
+
 use near_contract_standards::{
     fungible_token::{core::ext_ft_core, receiver::FungibleTokenReceiver, FungibleTokenResolver},
     non_fungible_token::core::ext_nft_receiver::ext,
@@ -17,17 +19,17 @@ pub struct Contract {
     target_token: AccountId,
 }
 
+static DEFAULT_SOURCE_TOKEN: LazyLock<AccountId> = LazyLock::new(|| "wallace-coin.testnet".to_string().try_into().unwrap());
+static DEFAULT_TARGET_TOKEN: LazyLock<AccountId> = LazyLock::new(|| "gromit-coin.testnet".to_string().try_into().unwrap());
+
 // Define the default, which automatically initializes the contract
 impl Default for Contract {
     fn default() -> Self {
         let prefix: [u8; 1] = [0];
-        let source_token = AccountId::try_from("wallace-coin.testnet".to_string()).unwrap();
-        let target_token = AccountId::try_from("gromit-coin.testnet".to_string()).unwrap();
-
         Self {
             orders: IterableMap::new(&prefix),
-            source_token,
-            target_token,
+            source_token: DEFAULT_SOURCE_TOKEN.clone(),
+            target_token: DEFAULT_TARGET_TOKEN.clone(),
         }
     }
 }
@@ -98,7 +100,7 @@ impl Contract {
         }
     }
 
-    pub fn submit(&mut self, order: types::Order) -> types::OrderId {
+    fn submit(&mut self, order: types::Order) -> types::OrderId {
         let next_id = self
             .orders
             .keys()
@@ -119,11 +121,15 @@ impl Contract {
  */
 #[cfg(test)]
 mod tests {
+    use near_sdk::{test_utils::VMContextBuilder, testing_env};
+
     use super::*;
 
     #[test]
     fn get_default_greeting() {
         let contract = Contract::default();
+
+        let context = VMContextBuilder::new().predecessor_account_id(account_id)
     }
 
     #[test]
