@@ -21,6 +21,7 @@ pub struct OrderId(u32);
 // Limitation: Orders are always 1:1.
 // You can only exchange one gromit-coin for one wallace-coin
 // and vice versa.
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[near(serializers=[json, borsh])]
 pub struct Order {
     pub owner: AccountId,
@@ -28,6 +29,7 @@ pub struct Order {
 }
 
 #[near(serializers=[json, borsh])]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OrderType {
     Buy,
     Sell,

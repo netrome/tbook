@@ -19,8 +19,10 @@ pub struct Contract {
     target_token: AccountId,
 }
 
-static DEFAULT_SOURCE_TOKEN: LazyLock<AccountId> = LazyLock::new(|| "wallace-coin.testnet".to_string().try_into().unwrap());
-static DEFAULT_TARGET_TOKEN: LazyLock<AccountId> = LazyLock::new(|| "gromit-coin.testnet".to_string().try_into().unwrap());
+static DEFAULT_SOURCE_TOKEN: LazyLock<AccountId> =
+    LazyLock::new(|| "wallace-coin.testnet".to_string().try_into().unwrap());
+static DEFAULT_TARGET_TOKEN: LazyLock<AccountId> =
+    LazyLock::new(|| "gromit-coin.testnet".to_string().try_into().unwrap());
 
 // Define the default, which automatically initializes the contract
 impl Default for Contract {
@@ -115,25 +117,58 @@ impl Contract {
     }
 }
 
-/*
+/*AccountId::try_from("gromit-coin.testnet".to_string()).unwrap()
  * The rest of this file holds the inline tests for the code above
  * Learn more about Rust tests: https://doc.rust-lang.org/book/ch11-01-writing-tests.html
  */
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
     use near_sdk::{test_utils::VMContextBuilder, testing_env};
 
     use super::*;
 
     #[test]
-    fn get_default_greeting() {
-        let contract = Contract::default();
+    fn ft_on_transfer__should_create_order() {
+        // Given
+        let sender_id = alice();
+        let mut contract = Contract::default();
 
-        let context = VMContextBuilder::new().predecessor_account_id(account_id)
+        let context = VMContextBuilder::new()
+            .predecessor_account_id(DEFAULT_SOURCE_TOKEN.clone())
+            .build();
+        testing_env!(context);
+
+        let msg = String::new();
+        let amount = U128(10);
+
+        // When
+        let refund_amount = contract.ft_on_transfer(sender_id.clone(), amount, msg);
+
+        // Then
+        let expected_order = types::Order {
+            owner: sender_id,
+            type_: types::OrderType::Buy,
+        };
+        let PromiseOrValue::Value(refund_amount) = refund_amount else {
+            panic!("refund_amount should be value");
+        };
+
+        assert_eq!(contract.orders.len(), 1);
+        assert_eq!(contract.orders.values().next().unwrap(), &expected_order);
+        assert_eq!(refund_amount.0, 9);
     }
 
     #[test]
     fn set_then_get_greeting() {
         let mut contract = Contract::default();
+    }
+
+    fn alice() -> AccountId {
+        AccountId::try_from("alice".to_string()).unwrap()
+    }
+
+    fn bob() -> AccountId {
+        AccountId::try_from("bob".to_string()).unwrap()
     }
 }
