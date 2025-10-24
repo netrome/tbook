@@ -3,7 +3,9 @@ use near_contract_standards::{
     non_fungible_token::core::ext_nft_receiver::ext,
 };
 // Find all our documentation at https://docs.near.org
-use near_sdk::{env, json_types::U128, log, near, store::IterableMap, AccountId, PromiseOrValue};
+use near_sdk::{
+    env, json_types::U128, log, near, store::IterableMap, AccountId, NearToken, PromiseOrValue,
+};
 
 use crate::types;
 
@@ -56,13 +58,17 @@ impl FungibleTokenReceiver for Contract {
 #[near]
 impl Contract {
     pub fn cancel(&mut self, order_id: types::OrderId) {
+        let recipient = env::predecessor_account_id();
+
         let Some(order) = self.orders.remove(&order_id) else {
             panic!("order doesn't exist");
         };
 
-        let recipient_token = self.cancel_recipient_token(order.type_)
+        let recipient_token = self.cancel_recipient_token(order.type_);
 
-        ext_ft_core::ext(self.source_token)
+        ext_ft_core::ext(recipient_token)
+            .with_attached_deposit(NearToken::from_yoctonear(1))
+            .ft_transfer(recipient, U128(1), None);
     }
 
     pub fn execute(&mut self, buy_id: types::OrderId, sell_id: types::OrderId) {
@@ -87,8 +93,8 @@ impl Contract {
 
     fn cancel_recipient_token(&self, order_type: types::OrderType) -> AccountId {
         match order_type {
-            types::OrderType::Buy => self.source_token,
-            types::OrderType::Sell => self.target_token,
+            types::OrderType::Buy => self.source_token.clone(),
+            types::OrderType::Sell => self.target_token.clone(),
         }
     }
 
