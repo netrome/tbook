@@ -1,3 +1,6 @@
+use near_contract_standards::fungible_token::{
+    receiver::FungibleTokenReceiver, FungibleTokenResolver,
+};
 // Find all our documentation at https://docs.near.org
 use near_sdk::{env, json_types::U128, log, near, store::IterableMap, AccountId, PromiseOrValue};
 
@@ -26,11 +29,8 @@ impl Default for Contract {
     }
 }
 
-// Implement the contract structure
-#[near]
-impl Contract {
-    // Callback to receive tokens
-    pub fn ft_on_transfer(
+impl FungibleTokenReceiver for Contract {
+    fn ft_on_transfer(
         &mut self,
         sender_id: AccountId,
         amount: U128,
@@ -49,7 +49,11 @@ impl Contract {
 
         PromiseOrValue::Value(refund_amount)
     }
+}
 
+// Implement the contract structure
+#[near]
+impl Contract {
     pub fn cancel(&mut self, order_id: types::OrderId) -> bool {
         self.orders.remove(&order_id).is_some()
     }
