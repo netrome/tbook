@@ -33,6 +33,7 @@ impl Default for Contract {
     }
 }
 
+#[near]
 impl FungibleTokenReceiver for Contract {
     fn ft_on_transfer(
         &mut self,
