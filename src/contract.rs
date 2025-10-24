@@ -1,12 +1,9 @@
-use std::sync::{LazyLock, OnceLock};
+use std::sync::LazyLock;
 
-use near_contract_standards::{
-    fungible_token::{core::ext_ft_core, receiver::FungibleTokenReceiver, FungibleTokenResolver},
-    non_fungible_token::core::ext_nft_receiver::ext,
-};
+use near_contract_standards::fungible_token::{core::ext_ft_core, receiver::FungibleTokenReceiver};
 // Find all our documentation at https://docs.near.org
 use near_sdk::{
-    env, json_types::U128, log, near, store::IterableMap, AccountId, NearToken, PromiseOrValue,
+    env, json_types::U128, near, store::IterableMap, AccountId, NearToken, PromiseOrValue,
 };
 
 use crate::types;
