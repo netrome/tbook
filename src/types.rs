@@ -11,7 +11,6 @@ use near_sdk::{near, AccountId};
     Ord,
     Default,
     derive_more::From,
-    derive_more::Into,
     derive_more::AsRef,
     derive_more::Deref,
     derive_more::DerefMut,

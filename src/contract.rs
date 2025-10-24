@@ -1,5 +1,5 @@
 // Find all our documentation at https://docs.near.org
-use near_sdk::{log, near, store::IterableMap};
+use near_sdk::{env, json_types::U128, log, near, store::IterableMap, AccountId, PromiseOrValue};
 
 use crate::types;
 
@@ -7,15 +7,21 @@ use crate::types;
 #[near(contract_state)]
 pub struct Contract {
     orders: IterableMap<types::OrderId, types::Order>,
+    source_token: AccountId,
+    target_token: AccountId,
 }
 
 // Define the default, which automatically initializes the contract
 impl Default for Contract {
     fn default() -> Self {
         let prefix: [u8; 1] = [0];
+        let source_token = "wallace-coin.testnet".into();
+        let target_token = "gromit-coin.testnet".into();
 
         Self {
             orders: IterableMap::new(&prefix),
+            source_token,
+            target_token,
         }
     }
 }
@@ -23,6 +29,19 @@ impl Default for Contract {
 // Implement the contract structure
 #[near]
 impl Contract {
+    // Callback to receive tokens
+    fn ft_on_transfer(
+        &mut self,
+        sender_id: AccountId,
+        amount: U128,
+        msg: String,
+    ) -> PromiseOrValue<U128> {
+        let token_id = env::predecessor_account_id();
+        let sender_id = env::signer_account_id();
+
+        todo!();
+    }
+
     pub fn submit(&mut self, order: types::Order) -> types::OrderId {
         let next_id = self
             .orders
